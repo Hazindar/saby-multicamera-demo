@@ -1,0 +1,11 @@
+
+.preview[data-mode="free"]:has(> .preview-camera-off[hidden])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#fff, #fff) center / 1px 100% no-repeat,
+    linear-gradient(#fff, #fff) center / 100% 1px no-repeat;
+  opacity: 0.2;
+  pointer-events: none;
+}

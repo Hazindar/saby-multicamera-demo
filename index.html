@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saby Meet — Компоновка нескольких камер</title>
+  <link rel="stylesheet" href="ui-kit/tokens.css">
+  <link rel="stylesheet" href="ui-kit/components/demo-frame/demo-frame.css">
+  <link rel="stylesheet" href="ui-kit/components/tumbler/tumbler.css">
+  <link rel="stylesheet" href="ui-kit/components/switch/switch.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="background-picker.css">
+  <link rel="stylesheet" href="free-camera-states-experiment.css">
+  <link rel="stylesheet" href="preview-dash-experiment.css">
+  <link rel="stylesheet" href="preview-guides-experiment.css">
+  <script defer src="ui-kit/components/demo-frame/demo-frame.js"></script>
+  <script defer src="background-picker.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="stage" class="stage" data-background-scenario="menu">
+    <div class="workspace">
+      <img class="workspace-backdrop" src="assets/workspace.png" alt="">
+      <section class="settings" aria-labelledby="settings-title">
+        <header class="settings-header"><h1 id="settings-title">Настройки</h1></header>
+        <div class="video-settings">
+          <section class="cameras" aria-label="Камеры">
+            <div class="preview">
+              <img src="assets/camera-main.png" alt="Превью основной камеры">
+              <div class="preview-camera-off" role="img" aria-label="Камера выключена" hidden>
+                <img class="camera-off-avatar" src="assets/camera-main.png" alt="">
+              </div>
+              <div class="camera-corners">
+                <button type="button" class="camera-corner" data-corner="0" data-position="сверху слева" aria-label="Добавить камеру сверху слева"></button>
+                <button type="button" class="camera-corner" data-corner="1" data-position="сверху справа" aria-label="Добавить камеру сверху справа"></button>
+                <button type="button" class="camera-corner" data-corner="2" data-position="снизу слева" aria-label="Добавить камеру снизу слева"></button>
+                <button type="button" class="camera-corner" data-corner="3" data-position="снизу справа" aria-label="Добавить камеру снизу справа"></button>
+              </div>
+              <div id="camera-picker" class="camera-picker" role="group" aria-label="Выбор дополнительной камеры" hidden></div>
+              <div class="free-camera" hidden>
+                <button type="button" class="free-camera-surface" aria-label="Выделить дополнительную камеру" aria-pressed="false"><img alt="" draggable="false"></button>
+                <button type="button" class="free-camera-remove" aria-label="Удалить дополнительную камеру"></button>
+                <span class="free-camera-handle" data-resize="nw" aria-hidden="true"></span>
+                <span class="free-camera-handle" data-resize="ne" aria-hidden="true"></span>
+                <span class="free-camera-handle" data-resize="sw" aria-hidden="true"></span>
+                <span class="free-camera-handle" data-resize="se" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="camera-mode">
+              <span class="camera-mode-label">Камеры</span>
+              <div class="tumbler" aria-label="Режим расположения камер">
+                <button type="button" class="tumbler__item is-selected" data-mode="fixed" aria-pressed="true">Фиксировано</button>
+                <button type="button" class="tumbler__item" data-mode="free" aria-pressed="false">Произвольно</button>
+              </div>
+              <button type="button" class="camera-background-trigger" aria-expanded="false" aria-haspopup="dialog" aria-controls="camera-background-picker"><span class="icon" aria-hidden="true">&#xE9A3;</span>Фон камеры</button>
+            </div>
+            <div class="background-picker camera-background-popup" id="camera-background-picker" role="dialog" aria-label="Выбор фона" hidden>
+              <button type="button" class="background-picker-close" aria-label="Закрыть выбор фона"><img src="assets/backgrounds/close.svg" alt=""></button>
+              <div class="background-picker-scroll" tabindex="0" aria-label="Варианты фона">
+                <div class="background-picker-grid">
+                  <button type="button" class="background-picker-tile background-picker-action" aria-pressed="true">
+                    <img src="assets/backgrounds/none.svg" alt="">Без фона
+                  </button>
+                  <button type="button" class="background-picker-tile background-picker-action" aria-pressed="false">
+                    <img src="assets/backgrounds/blur.svg" alt="">Размытие
+                  </button>
+                  <button type="button" class="background-picker-tile background-picker-action" disabled>
+                    <img src="assets/backgrounds/custom.svg" alt="">Свой фон
+                  </button>
+                  <button type="button" class="background-picker-tile" aria-label="Переговорная" aria-pressed="false"><img class="background-picker-photo" src="assets/backgrounds/meeting.png" alt=""></button>
+                  <button type="button" class="background-picker-tile" aria-label="Терраса" aria-pressed="false"><img class="background-picker-photo" src="assets/backgrounds/terrace.png" alt=""></button>
+                  <button type="button" class="background-picker-tile" aria-label="Рабочий стол" aria-pressed="false"><img class="background-picker-photo" src="assets/backgrounds/worktable.png" alt=""></button>
+                  <button type="button" class="background-picker-tile" aria-label="Закат" aria-pressed="false"><img class="background-picker-photo" src="assets/backgrounds/sunset.png" alt=""></button>
+                  <button type="button" class="background-picker-tile" aria-label="Горы" aria-pressed="false"><img class="background-picker-photo" src="assets/backgrounds/mountain.png" alt=""></button>
+                  <button type="button" class="background-picker-tile" aria-label="Облака" aria-pressed="false"><img class="background-picker-photo" src="assets/backgrounds/clouds.png" alt=""></button>
+                  <button type="button" class="background-picker-tile background-picker-short" aria-label="Дополнительный фон" aria-pressed="false"><img class="background-picker-photo" src="assets/backgrounds/extra.png" alt=""></button>
+                  <button type="button" class="background-picker-tile background-picker-short" aria-label="Градиент" aria-pressed="false"><span class="background-picker-photo background-picker-gradient" aria-hidden="true"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="camera-strip" data-side="left" role="group" aria-label="Доступные камеры">
+              <div class="camera-strip-track">
+              <button type="button" class="camera-tile camera-off-tile" aria-label="Выключить камеру" aria-pressed="false">
+                <img class="camera-off-avatar" src="assets/camera-main.png" alt="">
+                <span class="camera-off-shade icon-large" aria-hidden="true">&#xE913;</span>
+              </button>
+              <button type="button" class="camera-tile" data-camera="portrait" aria-label="Камера собеседника" aria-pressed="true">
+                <img src="assets/camera-main.png" alt="Основная камера">
+                <img class="camera-tile-composition" alt="" hidden>
+                <span class="camera-check icon" aria-hidden="true">&#xE75E;</span>
+              </button>
+              <button type="button" class="camera-tile" data-camera="desk" aria-label="Камера на рабочий стол" aria-pressed="false">
+                <img src="assets/camera-desk.png" alt="">
+                <img class="camera-tile-composition" alt="" hidden>
+                <span class="camera-check icon" aria-hidden="true">&#xE75E;</span>
+              </button>
+              <button type="button" class="camera-tile" data-camera="board" aria-label="Камера на доску" aria-pressed="false" inert>
+                <img src="assets/camera-board.png" alt="">
+                <img class="camera-tile-composition" alt="" hidden>
+                <span class="camera-check icon" aria-hidden="true">&#xE75E;</span>
+              </button>
+              </div>
+              <button type="button" class="camera-list-arrow" data-show-side="left" aria-label="Предыдущие камеры"><img src="assets/previous.svg" alt=""></button>
+              <button type="button" class="camera-list-arrow" data-show-side="right" aria-label="Следующие камеры"><img src="assets/previous.svg" alt=""></button>
+            </div>
+          </section>
+          <section class="audio" aria-label="Настройки звука">
+            <div class="audio-row microphone">
+              <img class="audio-icon" src="assets/microphone.svg" alt="">
+              <div class="audio-content">
+                <div class="device"><span><strong>Микрофон:</strong> По умолчанию - Микрофоны MacBook…</span><span class="icon chevron" aria-hidden="true">&#xE9AA;</span></div>
+                <div class="microphone-level" aria-hidden="true"></div>
+                <div class="audio-options">
+                  <label class="switch switch--size-s switch--start is-readonly">Авточувствительность <input class="switch__input" type="checkbox" checked disabled><span class="switch__button"></span></label>
+                  <label class="switch switch--size-s switch--start is-readonly">Шумоподавление <input class="switch__input" type="checkbox" disabled><span class="switch__button"></span></label>
+                </div>
+              </div>
+            </div>
+            <div class="audio-row speakers">
+              <img class="audio-icon" src="assets/speaker.svg" alt="">
+              <div class="audio-content">
+                <div class="device"><span><strong>Динамики:</strong> По умолчанию - Динамики MacBook Pro (Built-in)</span><span class="icon chevron" aria-hidden="true">&#xE9AA;</span></div>
+                <div class="volume" aria-hidden="true"><span></span></div>
+                <div class="sound-test">Проверить <span class="icon play" aria-hidden="true">&#xE666;</span></div>
+              </div>
+            </div>
+            <div class="audio-row notifications">
+              <span class="icon icon-large" aria-hidden="true">&#xE69B;</span>
+              <div class="audio-content">
+                <label class="switch switch--size-s switch--start is-readonly"><strong>Скрыть уведомления</strong> <input class="switch__input" type="checkbox" checked disabled><span class="switch__button"></span></label>
+                <div class="notification-description">Ничего всплывать не будет</div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <nav class="settings-nav" aria-label="Разделы настроек">
+          <span aria-current="page">Видео и звук</span>
+          <span class="settings-background-menu">Фон камеры</span>
+          <span>Видеозвонок</span><span>Компоновка</span>
+          <span>Уведомления</span><span>Телефон</span><span>Запись звонка</span>
+        </nav>
+        <aside class="settings-rail" aria-hidden="true">
+          <span class="rail-close"><img src="assets/close.svg" alt=""></span>
+          <div class="rail-bottom">
+            <span class="rail-date">16<small>чт</small></span>
+            <span class="icon">&#xE636;</span>
+            <span class="icon">&#xE65D;</span>
+            <span class="rail-help"><img src="assets/help.svg" alt=""></span>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+  <template id="comparison-panel-view">
+    <div class="df-options">
+      <div class="df-radio is-on"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Типовое представление</span></div>
+    </div>
+  </template>
+  <template id="comparison-panel-info">
+    <div class="df-card comparison-panel-info">
+      <p>Ручные камеры и замена фона</p>
+      <div><img src="assets/panel/designer.svg" width="16" height="16" alt="">Дизайн демки</div>
+    </div>
+  </template>
+</body>
+</html>
