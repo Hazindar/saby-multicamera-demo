@@ -31,10 +31,12 @@ const freeCamera = preview.querySelector('.free-camera');
 const surface = freeCamera.querySelector('.free-camera-surface');
 const freeImage = surface.querySelector('img');
 const removeButton = freeCamera.querySelector('.free-camera-remove');
+const resizeEdges = [...freeCamera.querySelectorAll('.free-camera-edge')];
 const cameraWidth = 78;
 const cameraHeight = 55;
 const aspect = cameraWidth / cameraHeight;
 const dragThreshold = 4;
+const splitThreshold = 0.45;
 const layouts = new Map();
 let mainCamera = tiles[0];
 let cameraOff = false;
@@ -64,13 +66,31 @@ function setSelected(selected) {
   surface.setAttribute('aria-pressed', String(selected));
 }
 
-function positionFreeCamera({ x, y, width }) {
+function splitGeometry(side, bounds) {
+  const width = bounds.width / 2;
+  return { x: side === 'left' ? 0 : width, y: 0, width, height: bounds.height };
+}
+
+function positionFreeCamera(pair) {
+  const side = pair?.splitSide;
+  preview.dataset.split = side ?? '';
+  cornerLayer.hidden = cameraOff || Boolean(side);
+  if (!pair) return;
+  const { x, y, width, height = width / aspect } = side
+    ? splitGeometry(side, { width: preview.clientWidth, height: preview.clientHeight }) : pair.geometry;
+  const edgeClearance = {
+    n: y,
+    e: preview.clientWidth - x - width,
+    s: preview.clientHeight - y - height,
+    w: x,
+  };
+  for (const edge of resizeEdges) edge.hidden = edgeClearance[edge.dataset.resize] < 0.01;
   freeCamera.classList.toggle('remove-below', y < removeButton.offsetHeight + 2);
   Object.assign(freeCamera.style, {
     left: `${x}px`,
     top: `${y}px`,
     width: `${width}px`,
-    height: `${width / aspect}px`,
+    height: `${height}px`,
   });
 }
 
@@ -80,16 +100,18 @@ function renderThumbnails() {
   for (const tile of tiles) {
     const overlay = tile.querySelector('.camera-tile-composition');
     const layout = layouts.get(tile.dataset.camera);
+    const pair = layout?.camera && layout.pairs.get(layout.camera.dataset.camera);
+    tile.dataset.split = pair?.splitSide ?? '';
     overlay.hidden = !layout?.camera;
     if (overlay.hidden) continue;
-    const pair = layout.pairs.get(layout.camera.dataset.camera);
-    const { x, y, width } = pair.geometry;
+    const { x, y, width, height = width / aspect } = pair.splitSide
+      ? splitGeometry(pair.splitSide, { width: previewWidth, height: previewHeight }) : pair.geometry;
     overlay.src = layout.camera.querySelector('img').src;
     Object.assign(overlay.style, {
       left: `${100 * x / previewWidth}%`,
       top: `${100 * y / previewHeight}%`,
       width: `${100 * width / previewWidth}%`,
-      height: `${100 * width / aspect / previewHeight}%`,
+      height: `${100 * height / previewHeight}%`,
     });
   }
   thumbnailsPending = false;
@@ -121,7 +143,6 @@ function renderCameras() {
   offPreview.hidden = !cameraOff;
   backgroundTrigger.hidden = cameraOff;
   if (cameraOff) backgroundPicker.close();
-  cornerLayer.hidden = cameraOff;
   offTile.setAttribute('aria-pressed', String(cameraOff));
   mainImage.src = mainCamera.querySelector('img').src;
   mainImage.alt = `Основное превью — ${mainCamera.getAttribute('aria-label')}`;
@@ -129,11 +150,9 @@ function renderCameras() {
     tile.setAttribute('aria-pressed', String(!cameraOff && tile === mainCamera));
   }
   freeCamera.hidden = cameraOff || !layout.camera;
-  if (!freeCamera.hidden) {
-    const pair = layout.pairs.get(layout.camera.dataset.camera);
-    freeImage.src = layout.camera.querySelector('img').src;
-    positionFreeCamera(pair.geometry);
-  }
+  const pair = freeCamera.hidden ? null : layout.pairs.get(layout.camera.dataset.camera);
+  if (pair) freeImage.src = layout.camera.querySelector('img').src;
+  positionFreeCamera(pair);
   for (const corner of corners) {
     corner.classList.toggle('is-accent', !layout.camera && corner === layout.corner);
     corner.setAttribute('aria-expanded', 'false');
@@ -220,6 +239,24 @@ function clamp(value, min, max) {
 }
 
 function resizedGeometry(start, handle, dx, dy, bounds) {
+  if (handle.length === 1) {
+    const horizontal = handle === 'e' || handle === 'w';
+    const positive = handle === 'e' || handle === 's';
+    const fixed = horizontal
+      ? start.x + (positive ? 0 : start.width)
+      : start.y + (positive ? 0 : start.width / aspect);
+    const axisSize = horizontal ? bounds.width : bounds.height;
+    const room = positive ? axisSize - fixed : fixed;
+    const widthChange = (positive ? 1 : -1) * (horizontal ? dx : dy * aspect);
+    const maxWidth = Math.min(bounds.width / 2, bounds.height * aspect, horizontal ? room : room * aspect);
+    const width = clamp(start.width + widthChange, cameraWidth, Math.max(cameraWidth, maxWidth));
+    const height = width / aspect;
+    return {
+      x: horizontal ? fixed - (positive ? 0 : width) : clamp(start.x + (start.width - width) / 2, 0, bounds.width - width),
+      y: horizontal ? clamp(start.y + (start.width / aspect - height) / 2, 0, bounds.height - height) : fixed - (positive ? 0 : height),
+      width,
+    };
+  }
   const east = handle.endsWith('e');
   const south = handle.startsWith('s');
   const fixedX = east ? start.x : start.x + start.width;
@@ -245,26 +282,60 @@ function moveGesture(event) {
     gesture.dragging = true;
     preview.classList.add('is-dragging');
   }
-  pair.geometry = handle ? resizedGeometry(start, handle, dx, dy, bounds) : {
-    x: clamp(start.x + dx, 0, bounds.width - start.width),
-    y: clamp(start.y + dy, 0, bounds.height - start.width / aspect),
-    width: start.width,
-  };
-  positionFreeCamera(pair.geometry);
+  if (handle) {
+    const horizontalEdge = handle === 'e' || handle === 'w';
+    const verticalEdge = handle === 'n' || handle === 's';
+    if (!gesture.resized && (verticalEdge || dx === 0) && (horizontalEdge || dy === 0)) return;
+    gesture.resized = true;
+    const geometry = resizedGeometry(gesture.resizeStart, handle, dx, dy, bounds);
+    if (pair.splitSide && geometry.width >= bounds.width * splitThreshold) return;
+    pair.splitSide = null;
+    pair.geometry = geometry;
+    if (geometry.width >= bounds.width * splitThreshold) {
+      gesture.snapSide ??= geometry.x + geometry.width / 2 < bounds.width / 2 ? 'left' : 'right';
+    } else {
+      gesture.snapSide = null;
+    }
+    preview.dataset.snap = gesture.snapSide ?? '';
+  } else if (pair.splitSide) {
+    const rect = preview.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const inside = x >= 0 && x < rect.width && y >= 0 && y < rect.height;
+    const pointerSide = x < rect.width / 2 ? 'left' : 'right';
+    gesture.snapSide = inside && pointerSide !== pair.splitSide ? pointerSide : null;
+    preview.dataset.snap = gesture.snapSide ?? '';
+    return;
+  } else {
+    pair.geometry = {
+      x: clamp(start.x + dx, 0, bounds.width - start.width),
+      y: clamp(start.y + dy, 0, bounds.height - start.width / aspect),
+      width: start.width,
+    };
+  }
+  positionFreeCamera(pair);
 }
 
 function endGesture(cancelled) {
-  const { pointerId, pair, start, handle, dragging } = gesture;
+  const { pointerId, pair, start, startSplit, handle, dragging, snapSide } = gesture;
   gesture = null;
   if (cancelled) {
     pair.geometry = start;
-    positionFreeCamera(start);
+    pair.splitSide = startSplit;
+    positionFreeCamera(pair);
+  } else if (snapSide) {
+    pair.splitSide = snapSide;
+    positionFreeCamera(pair);
+    renderThumbnails();
+  } else if (startSplit && !pair.splitSide) {
+    renderThumbnails();
   } else if (!handle && !dragging) {
     setSelected(true);
-  } else {
+  } else if (!startSplit || handle) {
     thumbnailsPending = true;
   }
   preview.classList.remove('is-dragging');
+  delete preview.dataset.snap;
   delete preview.dataset.resizing;
   if (freeCamera.hasPointerCapture(pointerId)) freeCamera.releasePointerCapture(pointerId);
 }
@@ -278,6 +349,13 @@ freeCamera.addEventListener('pointerdown', (event) => {
   const pair = layout.pairs.get(layout.camera.dataset.camera);
   const rect = preview.getBoundingClientRect();
   const bounds = { width: preview.clientWidth, height: preview.clientHeight };
+  let resizeStart = pair.geometry;
+  if (handle && pair.splitSide) {
+    // Anchor the proportional frame to the opposite corner of the split image.
+    const { x, width, height } = splitGeometry(pair.splitSide, bounds);
+    const verticalRoom = height - width / aspect;
+    resizeStart = { x, y: handle.length === 1 ? verticalRoom / 2 : handle.startsWith('n') ? verticalRoom : 0, width };
+  }
   gesture = {
     pointerId: event.pointerId,
     clientX: event.clientX,
@@ -285,12 +363,17 @@ freeCamera.addEventListener('pointerdown', (event) => {
     scaleX: bounds.width / rect.width,
     scaleY: bounds.height / rect.height,
     start: pair.geometry,
+    startSplit: pair.splitSide,
+    resizeStart,
     pair,
     bounds,
     handle,
     dragging: false,
   };
-  if (handle) preview.dataset.resizing = handle;
+  if (handle) {
+    setSelected(true);
+    preview.dataset.resizing = handle;
+  }
   freeCamera.setPointerCapture(event.pointerId);
 });
 freeCamera.addEventListener('pointermove', moveGesture);

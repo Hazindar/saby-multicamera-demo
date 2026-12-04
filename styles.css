@@ -85,10 +85,38 @@ body {
 }
 .camera-off-tile:is(:hover, :focus-visible) .camera-off-shade { visibility: hidden; }
 .preview > img { border-radius: inherit; }
+.preview {
+  --split-indicator-color: #7b62f8;
+  --split-indicator-width: 2px;
+  --split-indicator-fill: 10%;
+}
+.preview:is([data-snap="left"], [data-snap="right"])::after {
+  content: "";
+  position: absolute;
+  inset: 0 50% 0 0;
+  z-index: 2;
+  box-sizing: border-box;
+  border: var(--split-indicator-width) solid var(--split-indicator-color);
+  border-radius: 12px 0 0 12px;
+  background: color-mix(in srgb, var(--split-indicator-color) var(--split-indicator-fill), transparent);
+  pointer-events: none;
+}
+.preview[data-snap="right"]::after { inset: 0 0 0 50%; border-radius: 0 12px 12px 0; }
+
+.preview:is([data-split="left"], [data-split="right"]) > img {
+  position: absolute;
+  width: 50%;
+}
+.preview[data-split="left"] > img { right: 0; border-radius: 0 12px 12px 0; }
+.preview[data-split="right"] > img { left: 0; border-radius: 12px 0 0 12px; }
+.preview[data-split="left"] .free-camera { --free-camera-radius: 12px 0 0 12px; }
+.preview[data-split="right"] .free-camera { --free-camera-radius: 0 12px 12px 0; }
 .preview.is-dragging .camera-corners { visibility: hidden; }
 .preview.is-dragging, .preview.is-dragging .free-camera * { cursor: grabbing; }
 .preview[data-resizing]:is([data-resizing="nw"], [data-resizing="se"]) { cursor: nwse-resize; }
 .preview[data-resizing]:is([data-resizing="ne"], [data-resizing="sw"]) { cursor: nesw-resize; }
+.preview[data-resizing]:is([data-resizing="e"], [data-resizing="w"]) { cursor: ew-resize; }
+.preview[data-resizing]:is([data-resizing="n"], [data-resizing="s"]) { cursor: ns-resize; }
 .preview[data-resizing] .free-camera * { cursor: inherit; }
 
 .free-camera {
@@ -110,7 +138,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: var(--free-camera-radius, 12px);
   pointer-events: none;
 }
 .free-camera:is(:hover, :focus-visible, :has(:focus-visible), .is-selected) .free-camera-surface::after {
@@ -118,7 +146,7 @@ body {
   position: absolute;
   inset: 0;
   border: 2px solid var(--camera-outline);
-  border-radius: 12px;
+  border-radius: var(--free-camera-radius, 12px);
   pointer-events: none;
 }
 .free-camera-remove {
@@ -140,7 +168,28 @@ body {
 }
 .free-camera.remove-below .free-camera-remove { top: calc(100% + 2px); bottom: auto; }
 .free-camera.remove-below .free-camera-remove::after { inset: auto 0 100%; }
+.preview:is([data-split="left"], [data-split="right"]) .free-camera .free-camera-remove {
+  top: calc(100% - var(--camera-action-offset));
+  bottom: auto;
+  translate: -50% -50%;
+}
+.preview:is([data-split="left"], [data-split="right"]) .free-camera-remove::after { display: none; }
 .preview:not(.is-dragging) .free-camera:not(.is-selected):is(:hover, :has(:focus-visible)) .free-camera-remove { visibility: visible; }
+.free-camera-edge { position: absolute; }
+.free-camera-edge:is([data-resize="n"], [data-resize="s"]) {
+  inset-inline: 4px;
+  height: 12px;
+  cursor: ns-resize;
+}
+.free-camera-edge:is([data-resize="e"], [data-resize="w"]) {
+  inset-block: 4px;
+  width: 12px;
+  cursor: ew-resize;
+}
+.free-camera-edge[data-resize="n"] { top: -6px; }
+.free-camera-edge[data-resize="e"] { right: -6px; }
+.free-camera-edge[data-resize="s"] { bottom: -6px; }
+.free-camera-edge[data-resize="w"] { left: -6px; }
 .free-camera-handle {
   position: absolute;
   display: none;
@@ -239,7 +288,15 @@ body {
 .camera-strip[data-side="left"] [data-show-side="left"],
 .camera-strip[data-side="right"] [data-show-side="right"] { display: none; }
 .camera-tile { position: relative; overflow: hidden; height: 86px; border-radius: 12px; }
+.camera-tile:is([data-split="left"], [data-split="right"]) > img:first-child {
+  position: absolute;
+  top: 0;
+  width: 50%;
+}
+.camera-tile[data-split="left"] > img:first-child { right: 0; }
+.camera-tile[data-split="right"] > img:first-child { left: 0; }
 .camera-tile-composition { position: absolute; border-radius: 3.8px; pointer-events: none; }
+.camera-tile:is([data-split="left"], [data-split="right"]) .camera-tile-composition { border-radius: 0; }
 .camera-tile-composition[hidden] { display: none; }
 .camera-check { display: none; position: absolute; top: 6px; right: 6px; border-radius: 50%; width: 24px; font-size: 16px; line-height: 24px; text-align: center; background: var(--background-contrast-success_color); color: var(--icon-contrast_icon-color); }
 .camera-tile[aria-pressed="true"] .camera-check { display: block; }

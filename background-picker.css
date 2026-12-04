@@ -1,9 +1,11 @@
-.cameras { position: relative; }
+.cameras { position: relative; --main-camera-center: 50%; --camera-action-offset: 25px; }
+.cameras:has(.preview[data-split="left"]) { --main-camera-center: 75%; }
+.cameras:has(.preview[data-split="right"]) { --main-camera-center: 25%; }
 .camera-background-trigger {
   position: absolute;
   z-index: 3;
-  left: calc(50% - 1px);
-  top: calc(50% + 110px);
+  left: calc(var(--main-camera-center) - 1px);
+  top: calc(100% - var(--camera-action-offset));
   translate: -50% -50%;
   display: flex;
   align-items: center;
@@ -43,7 +45,7 @@
   /* Anchor to the button within the first grid row, which contains the preview. */
   grid-area: 1 / 1 / 2 / 2;
   top: calc(50% + 94px);
-  left: calc(50% - 47px);
+  left: calc(var(--main-camera-center) - 47px);
 }
 
 .background-picker {
