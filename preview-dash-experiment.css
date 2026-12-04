@@ -1,9 +1,0 @@
-
-.preview[data-mode="free"]:has(> .preview-camera-off[hidden])::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  
-  background: url("assets/preview-dash-inside.svg") center no-repeat;
-  pointer-events: none;
-}

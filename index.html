@@ -2,23 +2,21 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta name="multicamera-version" content="1.4">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Saby Meet — Компоновка нескольких камер</title>
   <link rel="stylesheet" href="ui-kit/tokens.css">
   <link rel="stylesheet" href="ui-kit/components/demo-frame/demo-frame.css">
-  <link rel="stylesheet" href="ui-kit/components/tumbler/tumbler.css">
   <link rel="stylesheet" href="ui-kit/components/switch/switch.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="background-picker.css">
   <link rel="stylesheet" href="free-camera-states-experiment.css">
-  <link rel="stylesheet" href="preview-dash-experiment.css">
-  <link rel="stylesheet" href="preview-guides-experiment.css">
   <script defer src="ui-kit/components/demo-frame/demo-frame.js"></script>
   <script defer src="background-picker.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <main id="stage" class="stage" data-background-scenario="menu">
+  <main id="stage" class="stage">
     <div class="workspace">
       <img class="workspace-backdrop" src="assets/workspace.png" alt="">
       <section class="settings" aria-labelledby="settings-title">
@@ -45,14 +43,7 @@
                 <span class="free-camera-handle" data-resize="sw" aria-hidden="true"></span>
                 <span class="free-camera-handle" data-resize="se" aria-hidden="true"></span>
               </div>
-            </div>
-            <div class="camera-mode">
-              <span class="camera-mode-label">Камеры</span>
-              <div class="tumbler" aria-label="Режим расположения камер">
-                <button type="button" class="tumbler__item is-selected" data-mode="fixed" aria-pressed="true">Фиксировано</button>
-                <button type="button" class="tumbler__item" data-mode="free" aria-pressed="false">Произвольно</button>
-              </div>
-              <button type="button" class="camera-background-trigger" aria-expanded="false" aria-haspopup="dialog" aria-controls="camera-background-picker"><span class="icon" aria-hidden="true">&#xE9A3;</span>Фон камеры</button>
+              <button type="button" class="camera-background-trigger" aria-expanded="false" aria-haspopup="dialog" aria-controls="camera-background-picker"><span class="icon" aria-hidden="true">&#xE9A3;</span>Фон</button>
             </div>
             <div class="background-picker camera-background-popup" id="camera-background-picker" role="dialog" aria-label="Выбор фона" hidden>
               <button type="button" class="background-picker-close" aria-label="Закрыть выбор фона"><img src="assets/backgrounds/close.svg" alt=""></button>
@@ -135,7 +126,6 @@
         </div>
         <nav class="settings-nav" aria-label="Разделы настроек">
           <span aria-current="page">Видео и звук</span>
-          <span class="settings-background-menu">Фон камеры</span>
           <span>Видеозвонок</span><span>Компоновка</span>
           <span>Уведомления</span><span>Телефон</span><span>Запись звонка</span>
         </nav>
@@ -152,8 +142,10 @@
     </div>
   </main>
   <template id="comparison-panel-view">
-    <div class="df-options">
-      <div class="df-radio is-on"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Типовое представление</span></div>
+    <div class="df-card">
+      <div class="df-options">
+        <div class="df-radio is-on"><span class="df-radio__box" aria-hidden="true"></span><span class="df-radio__text">Типовое представление</span></div>
+      </div>
     </div>
   </template>
   <template id="comparison-panel-info">

@@ -5,16 +5,6 @@ const frame = DemoFrame.mount({
   height: 768,
   gap: 20,
   devices: [{ id: 'laptop', label: 'Ноутбук', size: '1024х768', name: 'ноутбук (4:3)' }],
-  scenarios: [{
-    group: 'Замена фона',
-    items: [
-      { id: 'menu', title: 'Меню «Фон камеры» (бой)' },
-      { id: 'preview-button', title: 'Кнопка «Фон» на основной камере' },
-      { id: 'controls', title: 'Блок управления камерами' },
-    ],
-  }],
-  value: { scenario: 'menu' },
-  onChange: ({ scenario }) => switchBackgroundScenario(scenario),
 });
 frame.panel.before(stage);
 frame.panel.classList.add('comparison-panel');
@@ -22,9 +12,7 @@ const deviceIcon = new Image(16, 16);
 deviceIcon.src = 'assets/panel/device.svg';
 deviceIcon.alt = '';
 frame.panel.querySelector('.df-device').replaceChildren(deviceIcon);
-const scenarioGroup = frame.panel.querySelector('.df-card--scen');
-scenarioGroup.setAttribute('aria-label', 'Замена фона');
-scenarioGroup.prepend(document.getElementById('comparison-panel-view').content.cloneNode(true));
+frame.panel.querySelector('.df-panel__top').append(document.getElementById('comparison-panel-view').content.cloneNode(true));
 frame.panel.append(document.getElementById('comparison-panel-info').content.cloneNode(true));
 
 const preview = stage.querySelector('.preview');
@@ -39,9 +27,6 @@ const cornerLayer = preview.querySelector('.camera-corners');
 const picker = preview.querySelector('.camera-picker');
 const backgroundTrigger = stage.querySelector('.camera-background-trigger');
 const backgroundPicker = mountBackgroundPicker(backgroundTrigger, stage.querySelector('#camera-background-picker'));
-const modes = [...stage.querySelectorAll('.camera-mode [data-mode]')];
-const modeRow = stage.querySelector('.camera-mode');
-const modeLabel = modeRow.querySelector('.camera-mode-label');
 const freeCamera = preview.querySelector('.free-camera');
 const surface = freeCamera.querySelector('.free-camera-surface');
 const freeImage = surface.querySelector('img');
@@ -57,29 +42,10 @@ let activeCorner = null;
 let gesture = null;
 let thumbnailsPending = false;
 
-function switchBackgroundScenario(scenario) {
-  closePicker();
-  backgroundPicker.close();
-  stage.dataset.backgroundScenario = scenario;
-  const controls = scenario === 'controls';
-  if (controls) {
-    preview.after(modeRow);
-    modeRow.append(backgroundTrigger);
-  } else {
-    preview.before(modeRow);
-    preview.append(backgroundTrigger);
-  }
-  modeLabel.textContent = controls ? 'Камеры' : 'Расположение камер';
-  modes[0].textContent = controls ? 'Фиксировано' : 'Фиксированное';
-  modes[1].textContent = controls ? 'Произвольно' : 'Свободное';
-  backgroundTrigger.lastChild.textContent = controls ? 'Фон камеры' : 'Фон';
-  renderCameras();
-}
-
 function currentLayout() {
   const id = mainCamera.dataset.camera;
   if (!layouts.has(id)) {
-    layouts.set(id, { mode: 'fixed', camera: null, corner: corners[3], pairs: new Map() });
+    layouts.set(id, { camera: null, corner: corners[3], pairs: new Map() });
   }
   return layouts.get(id);
 }
@@ -117,8 +83,7 @@ function renderThumbnails() {
     overlay.hidden = !layout?.camera;
     if (overlay.hidden) continue;
     const pair = layout.pairs.get(layout.camera.dataset.camera);
-    const fallback = geometryAtCorner(layout.corner);
-    const { x, y, width } = layout.mode === 'free' ? pair.geometry ?? fallback : fallback;
+    const { x, y, width } = pair.geometry;
     overlay.src = layout.camera.querySelector('img').src;
     Object.assign(overlay.style, {
       left: `${100 * x / previewWidth}%`,
@@ -152,52 +117,27 @@ function renderCameras() {
   if (gesture) endGesture(true);
   setSelected(false);
   const layout = currentLayout();
-  const isFree = layout.mode === 'free';
-  preview.dataset.mode = layout.mode;
   mainImage.hidden = cameraOff;
   offPreview.hidden = !cameraOff;
-  const scenario = stage.dataset.backgroundScenario;
-  modeRow.classList.toggle('is-disabled', cameraOff);
-  backgroundTrigger.hidden = scenario === 'menu';
   backgroundTrigger.disabled = cameraOff;
   if (cameraOff) backgroundPicker.close();
   cornerLayer.hidden = cameraOff;
   offTile.setAttribute('aria-pressed', String(cameraOff));
-  for (const button of modes) {
-    const selected = button.dataset.mode === layout.mode;
-    button.classList.toggle('is-selected', selected);
-    button.setAttribute('aria-pressed', String(selected));
-    button.disabled = cameraOff;
-  }
   mainImage.src = mainCamera.querySelector('img').src;
   mainImage.alt = `Основное превью — ${mainCamera.getAttribute('aria-label')}`;
   for (const tile of tiles) {
     tile.setAttribute('aria-pressed', String(!cameraOff && tile === mainCamera));
   }
-  freeCamera.hidden = cameraOff || !(isFree && layout.camera);
+  freeCamera.hidden = cameraOff || !layout.camera;
   if (!freeCamera.hidden) {
     const pair = layout.pairs.get(layout.camera.dataset.camera);
-    pair.geometry ??= geometryAtCorner(layout.corner);
     freeImage.src = layout.camera.querySelector('img').src;
     positionFreeCamera(pair.geometry);
   }
   for (const corner of corners) {
-    const fixedCamera = !isFree && layout.corner === corner ? layout.camera : null;
-    corner.classList.toggle('is-filled', Boolean(fixedCamera));
     corner.classList.toggle('is-accent', !layout.camera && corner === layout.corner);
-    corner.setAttribute('aria-label', fixedCamera
-      ? `Удалить дополнительную камеру ${corner.dataset.position}`
-      : `Добавить камеру ${corner.dataset.position}`);
-    if (fixedCamera) {
-      corner.removeAttribute('aria-expanded');
-      corner.removeAttribute('aria-controls');
-      corner.replaceChildren(fixedCamera.querySelector('img').cloneNode());
-      corner.firstChild.alt = '';
-    } else {
-      corner.setAttribute('aria-expanded', 'false');
-      corner.setAttribute('aria-controls', picker.id);
-      corner.replaceChildren();
-    }
+    corner.setAttribute('aria-expanded', 'false');
+    corner.setAttribute('aria-controls', picker.id);
   }
   renderThumbnails();
 }
@@ -207,7 +147,6 @@ function openPicker(corner) {
   activeCorner = corner;
   picker.dataset.corner = corner.dataset.corner;
   const layout = currentLayout();
-  const isFree = layout.mode === 'free';
   for (const tile of tiles) {
     if (tile === mainCamera) continue;
     const option = document.createElement('button');
@@ -219,18 +158,14 @@ function openPicker(corner) {
     option.firstChild.alt = '';
     option.addEventListener('click', () => {
       const id = tile.dataset.camera;
-      const pair = layout.pairs.get(id) ?? { fixedCorner: corner, geometry: null };
-      if (isFree) {
-        pair.geometry = geometryAtCorner(corner, pair.geometry?.width);
-      } else {
-        pair.fixedCorner = corner;
-      }
+      const pair = layout.pairs.get(id) ?? { corner, geometry: null };
+      pair.geometry = geometryAtCorner(corner, pair.geometry?.width);
       layout.pairs.set(id, pair);
       layout.camera = tile;
-      layout.corner = pair.fixedCorner;
+      layout.corner = pair.corner;
       closePicker();
       renderCameras();
-      (isFree ? surface : corner).focus();
+      surface.focus();
     });
     picker.append(option);
   }
@@ -245,15 +180,6 @@ function openPicker(corner) {
   picker.firstElementChild.focus();
 }
 
-for (const button of modes) {
-  button.addEventListener('click', () => {
-    const layout = currentLayout();
-    if (layout.mode === button.dataset.mode) return;
-    closePicker();
-    layout.mode = button.dataset.mode;
-    renderCameras();
-  });
-}
 for (const tile of tiles) {
   tile.addEventListener('click', () => {
     closePicker();
@@ -276,14 +202,7 @@ for (const arrow of arrows) {
   });
 }
 for (const corner of corners) {
-  corner.addEventListener('click', () => {
-    const layout = currentLayout();
-    if (layout.mode === 'fixed' && layout.camera && layout.corner === corner) {
-      removeCamera(layout);
-    } else {
-      openPicker(corner);
-    }
-  });
+  corner.addEventListener('click', () => openPicker(corner));
 }
 document.addEventListener('click', (event) => {
   if (!preview.contains(event.target)) closePicker();
@@ -397,4 +316,4 @@ surface.addEventListener('click', (event) => {
 });
 removeButton.addEventListener('click', () => removeCamera(currentLayout()));
 
-switchBackgroundScenario('menu');
+renderCameras();
