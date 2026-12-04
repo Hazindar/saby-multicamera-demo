@@ -40,7 +40,7 @@
 .camera-background-popup {
   position: absolute;
   z-index: 4;
-  
+  /* Anchor to the button within the first grid row, which contains the preview. */
   grid-area: 1 / 1 / 2 / 2;
   top: calc(50% + 94px);
   left: calc(50% - 47px);

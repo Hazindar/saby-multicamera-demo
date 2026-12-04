@@ -1,16 +1,30 @@
-
-.preview:not(.is-dragging, [data-resizing]) .free-camera:not(.is-selected):is(:hover, :has(:focus-visible)) .free-camera-surface::after {
-  border-width: 4px;
+.preview:not(.is-dragging, [data-resizing]) .free-camera:not(.is-selected):is(:hover, :focus-visible, :has(:focus-visible)) .free-camera-surface::after {
+  border: 1px solid rgb(123 98 248 / 60%);
 }
 
 .free-camera.is-selected .free-camera-surface::after {
-  inset: -4px;
-  border-width: 4px;
+  display: none;
 }
+
+.free-camera-edit-outline {
+  display: none;
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  pointer-events: none;
+  stroke: #7b62f8;
+}
+.free-camera-edit-outline rect {
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+}
+.free-camera.is-selected .free-camera-edit-outline { display: block; }
 
 .free-camera .free-camera-handle {
   width: 12px;
   height: 12px;
+  opacity: 0;
 }
 .free-camera .free-camera-handle[data-resize="nw"] { inset: -8px auto auto -8px; }
 .free-camera .free-camera-handle[data-resize="ne"] { inset: -8px -8px auto auto; }

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="multicamera-version" content="1.4.1">
+  <meta name="multicamera-version" content="1.5">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Saby Meet — Компоновка нескольких камер</title>
   <link rel="stylesheet" href="ui-kit/tokens.css">
@@ -37,6 +37,9 @@
               <div id="camera-picker" class="camera-picker" role="group" aria-label="Выбор дополнительной камеры" hidden></div>
               <div class="free-camera" hidden>
                 <button type="button" class="free-camera-surface" aria-label="Выделить дополнительную камеру" aria-pressed="false"><img alt="" draggable="false"></button>
+                <svg class="free-camera-edit-outline" aria-hidden="true" focusable="false">
+                  <rect x="1" y="1" rx="0.5" fill="none" stroke-width="2" stroke-dasharray="4 4"/>
+                </svg>
                 <button type="button" class="free-camera-remove" aria-label="Удалить дополнительную камеру"></button>
                 <span class="free-camera-handle" data-resize="nw" aria-hidden="true"></span>
                 <span class="free-camera-handle" data-resize="ne" aria-hidden="true"></span>
@@ -151,7 +154,7 @@
   <template id="comparison-panel-info">
     <div class="df-card comparison-panel-info">
       <p>Ручные камеры и замена фона</p>
-      <div><img src="assets/panel/designer.svg" width="16" height="16" alt="">Дизайн демки</div>
+      <div><img src="assets/panel/designer.svg" width="16" height="16" alt="">Никита Ганжа</div>
     </div>
   </template>
 </body>

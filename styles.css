@@ -15,7 +15,7 @@ body {
   gap: 0 var(--df-gap);
   width: max-content;
 }
-
+/* DemoFrame continues to supply the chrome. CSS lays it out in the scrollable document. */
 .df > :is(.df-panel, .stage) {
   position: relative;
   inset: auto;
@@ -93,7 +93,6 @@ body {
 
 .free-camera {
   --camera-outline: var(--border-secondary_hover_border-color, #0065b8);
-  --camera-hover-outline-width: 4px; 
   position: absolute;
   z-index: 1;
   touch-action: none;
@@ -121,10 +120,6 @@ body {
   border: 2px solid var(--camera-outline);
   border-radius: 12px;
   pointer-events: none;
-}
-.free-camera.is-selected .free-camera-surface::after { border-radius: 0; }
-.preview:not(.is-dragging, [data-resizing]) .free-camera:not(.is-selected):hover .free-camera-surface::after {
-  border-width: var(--camera-hover-outline-width);
 }
 .free-camera-remove {
   position: absolute;
