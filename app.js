@@ -119,7 +119,7 @@ function renderCameras() {
   const layout = currentLayout();
   mainImage.hidden = cameraOff;
   offPreview.hidden = !cameraOff;
-  backgroundTrigger.disabled = cameraOff;
+  backgroundTrigger.hidden = cameraOff;
   if (cameraOff) backgroundPicker.close();
   cornerLayer.hidden = cameraOff;
   offTile.setAttribute('aria-pressed', String(cameraOff));
